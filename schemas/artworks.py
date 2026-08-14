@@ -6,8 +6,8 @@ from sqlalchemy import Column
 
 
 class Artworks(BaseModel):
-    a_id: uuid4.UUID = Field(default_factory=uuid4)
-    artist_id: UUID
+    art_id: uuid4.UUID = Field(default_factory=uuid4)
+    user_id: UUID
     title: str
     loc: Column = Column(Geography(geometry_type="POINT", srid=4326))
     photo_path: str | None = None

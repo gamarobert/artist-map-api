@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class ArtistCreate(BaseModel):
+class UserCreate(BaseModel):
     email: str
     username: str
     display_name: str
@@ -13,8 +13,8 @@ class ArtistCreate(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
-class ArtistRead(BaseModel):
-    u_id: UUID
+class UserRead(BaseModel):
+    user_id: UUID
     email: str
     username: str
     display_name: str
