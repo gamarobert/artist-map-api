@@ -3,8 +3,8 @@ from typing import Annotated
 from fastapi import FastAPI
 
 from core.db import DbDep, get_db
-from models.users import User
-from schemas.users import UserCreate, UserRead
+from models.pydantic.users import UserCreate, UserRead
+from models.sqlalchemy.users import User
 
 app = FastAPI()
 
@@ -25,4 +25,4 @@ async def create_user(user: UserCreate, db: DbDep):
 
 @app.get("/users", response_model=list[UserRead])
 async def get_users(name: str, db: DbDep):
-    return db.query(User).where(User.display_name == name).all()
+    return db.query(User).where(User.display_name.contains(name)).all()
