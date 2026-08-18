@@ -1,22 +1,23 @@
+from datetime import datetime
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 class ArtworksBase(BaseModel):
-    user_id: UUID
-    title: str
-    loc: str
-    photo_path: str | None = None
+    pass
 
 
 class ArtworksCreate(ArtworksBase):
     pass
-    model_config = ConfigDict(from_attributes=True)
 
 
 class ArtworksRead(ArtworksBase):
+    user_id: UUID
     art_id: UUID
+    loc: str
+    title: str
     created_at: datetime
+    photo_path: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
