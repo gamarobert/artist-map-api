@@ -3,13 +3,23 @@ from pathlib import Path
 from typing import Annotated
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+
+try:
+    from icecream import ic
+except ImportError:
+    ic = lambda *a: None if not a else (a[0] if len(a) == 1 else a)
+
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse
 from PIL import Image
 from supabase import Client, create_client
 
 from core.config import settings
 from core.db import DbDep, get_db
 from models.pydantic.artworks import ArtworksCreate, ArtworksRead
+from models.pydantic.common import Page
 from models.pydantic.users import UserCreate, UserRead
 from models.sqlalchemy.artworks import Artworks
 from models.sqlalchemy.users import User
@@ -17,9 +27,9 @@ from models.sqlalchemy.users import User
 app = FastAPI()
 
 
-@app.get("/")
-async def read_root():
-    return {"Hello": "World"}
+@app.exception_handler(IntegrityError)
+async def integrity_handler(request: Request, exc: IntegrityError):
+    return JSONResponse(status_code=409, content={"detail": "Conflict"})
 
 
 @app.post("/users", response_model=UserRead)
@@ -43,16 +53,27 @@ async def get_user(username: str, db: DbDep):
     return user
 
 
-@app.get("/users/artworks", response_model=list[ArtworksRead])
-async def get_user_artworks(user_id: str, db: DbDep):
+@app.get("/users/{user_id}/artworks", response_model=Page[ArtworksRead])
+async def get_user_artworks(
+    user_id: UUID,
+    db: DbDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 20,
+    offset: Annotated[int, Query(ge=0)] = 0,
+):
     user = db.get(User, user_id)
 
     if not user:
-        raise HTTPException(
-            status_code=404, detail=f"{username} is not a valid username."
-        )
+        raise HTTPException(status_code=404, detail=f"User was not found.")
 
-    return user.artworks
+    artworks = select(Artworks).where(Artworks.user_id == user_id)
+    total = db.scalar(select(func.count()).select_from(artworks))
+    items = db.scalars(
+        artworks.order_by(Artworks.created_at.desc(), Artworks.art_id.desc())
+        .limit(limit)
+        .offset(offset)
+    ).all()
+
+    return Page(items=items, total=total, limit=limit, offset=offset)
 
 
 @app.post("/users/{user_id}/artworks", response_model=ArtworksRead)
@@ -73,7 +94,7 @@ async def add_artwork(
         raise HTTPException(status_code=400, detail="File is unsupported.")
 
     file_content = await file.read()
-    file_path = f"{uuid4()}.{extension}"
+    file_path = f"{uuid4()}{extension}"
 
     supabase.storage.from_("artworks").upload(
         path=file_path,

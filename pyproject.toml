@@ -4,7 +4,7 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.141.1",
-    "geoalchemy2>=0.20.0",
+    "geoalchemy2[shapely]>=0.20.0",
     "pillow>=12.3.0",
     "pydantic-settings>=2.15.0",
     "sqlalchemy>=2.0.51",
@@ -13,6 +13,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "icecream>=2.2.0",
     "ruff>=0.16.2",
 ]
 
