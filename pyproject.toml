@@ -4,17 +4,21 @@ version = "0.1.0"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi[standard]>=0.141.1",
+    "supabase>=2.31.0",
+    "sqlalchemy>=2.0.51",
     "geoalchemy2[shapely]>=0.20.0",
     "pillow>=12.3.0",
+    "psycopg[binary]>=3.3.4",
     "pydantic-settings>=2.15.0",
-    "sqlalchemy>=2.0.51",
-    "supabase>=2.31.0",
 ]
 
 [dependency-groups]
 dev = [
+    "alembic>=1.19.1",
     "icecream>=2.2.0",
+    "pytest>=9.1.1",
     "ruff>=0.16.2",
+    "testcontainers[postgres]>=4.15.0",
 ]
 
 [tool.ruff]

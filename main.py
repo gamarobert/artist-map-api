@@ -17,7 +17,7 @@ from PIL import Image
 from supabase import Client, create_client
 
 from core.config import settings
-from core.db import DbDep, get_db
+from core.db import DbDep, StorageDep
 from models.pydantic.artworks import ArtworksCreate, ArtworksRead
 from models.pydantic.common import Page
 from models.pydantic.users import UserCreate, UserRead
@@ -80,14 +80,13 @@ async def get_user_artworks(
 async def add_artwork(
     user_id: UUID,
     db: DbDep,
+    storage: StorageDep,
     title: str = Form(),
     lat: float = Form(),
     lng: float = Form(),
     file: UploadFile = File(),
 ):
     ALLOWED_EXTENSION = {".jpg", ".jpeg", ".png"}
-    supabase = create_client(settings.supabase_url, settings.supabase_key)
-
     extension = Path(file.filename).suffix if file.filename else ""
 
     if extension not in ALLOWED_EXTENSION:
@@ -96,7 +95,7 @@ async def add_artwork(
     file_content = await file.read()
     file_path = f"{uuid4()}{extension}"
 
-    supabase.storage.from_("artworks").upload(
+    storage.from_("artworks").upload(
         path=file_path,
         file=file_content,
         file_options={"content-type": file.content_type},

@@ -1,9 +1,10 @@
 from collections.abc import Generator
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
+from supabase import Client, create_client
 
 from core.config import settings
 
@@ -15,4 +16,9 @@ def get_db() -> Generator[Session, None, None]:
         yield db
 
 
+def get_storage() -> Client:
+    return create_client(settings.supabase_url, settings.supabase_key).storage
+
+
 DbDep = Annotated[Session, Depends(get_db)]
+StorageDep = Annotated[Any, Depends(get_storage)]

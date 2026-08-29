@@ -1,3 +1,4 @@
+import os
 from logging.config import fileConfig
 
 from geoalchemy2 import alembic_helpers
@@ -13,7 +14,8 @@ from models.sqlalchemy.base import Base
 # access to the values within the .ini file in use.
 config = context.config
 
-config.set_main_option("sqlalchemy.url", settings.database_url)
+url = os.getenv("TEST_DATABASE_URL") or settings.database_url
+config.set_main_option("sqlalchemy.url", url)
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
 if config.config_file_name is not None:
